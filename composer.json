@@ -2,12 +2,16 @@
     "name": "maulanakurniawan/personal-website",
     "type": "project",
     "description": "Personal website for Maulana Kurniawan built with Laravel.",
-    "keywords": ["laravel", "personal-website", "articles"],
+    "keywords": [
+        "laravel",
+        "personal-website",
+        "articles"
+    ],
     "license": "MIT",
     "require": {
-        "php": "^8.2",
-        "guzzlehttp/guzzle": "^7.8",
-        "laravel/framework": "^11.0",
+        "php": "^8.3",
+        "guzzlehttp/guzzle": "^7.15.2",
+        "laravel/framework": "^12.74",
         "laravel/tinker": "^2.9",
         "zohomail/laravel-zeptomail": "^1.0"
     },
@@ -52,5 +56,13 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": true
+        },
+        "platform": {
+            "php": "8.3.6"
+        }
+    }
 }
