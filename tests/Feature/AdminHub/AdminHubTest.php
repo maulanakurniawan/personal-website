@@ -103,4 +103,32 @@ class AdminHubTest extends TestCase
         $this->assertFalse($response->success);
         $this->assertSame('api_error', $response->error['code']);
     }
+
+    public function test_webhookwatch_activation_analytics_renders_existing_hub_page_and_forwards_period(): void
+    {
+        config(['admin-hub.enabled' => true, 'admin-hub.products.webhookwatch.base_url' => 'https://example.test', 'admin-hub.products.webhookwatch.client_id' => 'id', 'admin-hub.products.webhookwatch.client_secret' => 'secret']);
+        Http::fake(['example.test/analytics*' => Http::response(['success' => true, 'data' => ['activation' => [
+            'period' => '7d', 'from' => '2026-12-03', 'to' => '2026-12-09',
+            'tracking_started_at' => '2026-12-09T04:16:00Z', 'historical_coverage' => 'partial',
+            'signups' => 4, 'verified_users' => 3, 'users_with_monitors' => 2,
+            'users_with_successful_checks' => 1, 'users_with_recorded_payment' => 1,
+            'users_with_active_subscription' => 1, 'activation_rate_percent' => 25,
+            'signup_to_paid_percent' => 25, 'active_workspace_users' => 2, 'returning_workspace_users' => 1,
+            'excluded_accounts' => 1,
+        ]], 'meta' => []])]);
+        $admin = AdminUser::create(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'secret-password']);
+        $this->actingAs($admin, 'admin')->get('/admin/webhookwatch/analytics?period=7d')
+            ->assertOk()->assertSee('First successful check')->assertSee('25.0%')
+            ->assertSee('Partial historical coverage')->assertSee('Returning users (2+ days)');
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'period=7d'));
+    }
+
+    public function test_webhookwatch_analytics_gracefully_handles_missing_activation_data(): void
+    {
+        config(['admin-hub.enabled' => true, 'admin-hub.products.webhookwatch.base_url' => 'https://example.test', 'admin-hub.products.webhookwatch.client_id' => 'id', 'admin-hub.products.webhookwatch.client_secret' => 'secret']);
+        Http::fake(['example.test/analytics*' => Http::response(['success' => true, 'data' => [], 'meta' => []])]);
+        $admin = AdminUser::create(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'secret-password']);
+        $this->actingAs($admin, 'admin')->get('/admin/webhookwatch/analytics')->assertOk()
+            ->assertSee('Activation data is not available from this product yet.');
+    }
 }

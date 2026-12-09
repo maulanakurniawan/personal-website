@@ -29,6 +29,12 @@
     </header>
     <div class="mx-auto grid max-w-7xl grid-cols-1 gap-6 p-4 md:grid-cols-[220px_1fr]">
         <nav class="rounded bg-white p-4 shadow">
+            @if($productKey === 'webhookwatch')
+                <a class="mb-4 block rounded px-3 py-2 {{ request()->routeIs('admin.product.analytics') ? 'bg-blue-50 text-blue-700' : 'hover:bg-slate-50' }}" href="{{ route('admin.product.analytics', $productKey) }}">Activation analytics</a>
+                @if(request()->routeIs('admin.product.analytics'))
+                    <a class="mb-4 block rounded px-3 py-2 hover:bg-slate-50" href="{{ route('admin.product.resources', $productKey) }}">Back to resources</a>
+                @endif
+            @endif
             @php($resourceNavigation = $resourceNavigation ?? [])
             @if($resourceNavigation)
                 <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Resources</p>

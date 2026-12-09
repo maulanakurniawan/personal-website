@@ -21,6 +21,8 @@
         <div class="mt-6 rounded border border-red-200 bg-red-50 p-4 text-red-800">
             {{ $response->error['message'] ?? 'Unable to load data.' }}
         </div>
+    @elseif($section === 'analytics' && $productKey === 'webhookwatch')
+        @include('admin.pages.webhookwatch-activation', ['activation' => $data['activation'] ?? null])
     @else
         @php($items = $data['items'] ?? null)
 
